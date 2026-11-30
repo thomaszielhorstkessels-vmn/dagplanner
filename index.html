@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Dagplanner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2f2);--soft:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e4e4e4,#2c2c2c);--panel:light-dark(#f6f5f4,#1b1b1b);--red:#d4001a;--redink:light-dark(#b30016,#ff5a6a);--ok:light-dark(#1d7a46,#5fd08f)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.t{font-family:Archivo,Inter,sans-serif;font-stretch:112%}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.top{background:var(--red);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:end}
+.top h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:4px 0 0;font-weight:800}
+.top p{margin:0;font-size:16px;opacity:.92}
+.xxx{display:flex;gap:6px}.xxx svg{width:22px;height:22px}
+.sig{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+.chip{background:#111;color:#fff;border-radius:6px;padding:10px 14px;display:flex;gap:10px;align-items:baseline}
+.chip b{font:800 22px/1 Archivo,sans-serif;font-stretch:112%;white-space:nowrap}
+.chip.calm{background:rgba(255,255,255,.16)}
+.meter{display:inline-block;width:90px;height:8px;background:rgba(255,255,255,.3);border-radius:4px;overflow:hidden;align-self:center}.meter i{display:block;height:100%;background:#fff}
+.line{position:relative;height:150px;border-bottom:1px solid var(--line)}
+.line svg{position:absolute;inset:0;width:100%;height:100%}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+h2{font-size:22px;line-height:1.1;margin:0 0 12px;font-weight:800;letter-spacing:-.01em}
+section{margin-bottom:32px}
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.sched .t{font-size:24px;font-weight:800;line-height:1;white-space:nowrap}
+.sched .t small{display:block;font:500 13px/1.6 Inter,sans-serif;color:var(--soft)}
+.sched .what{font-weight:600}.sub{color:var(--soft);font-size:14px}
+.prep{display:inline-block;margin-top:4px;font-size:14px;color:var(--redink);font-weight:600}
+.focus .t{color:var(--soft)}.focus .what{color:var(--soft);font-weight:500}
+ol.plan{margin:0;padding-left:1.4em}ol.plan li{padding:4px 0}
+.tasks{list-style:none;margin:0;padding:0}
+.tasks li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.tasks input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--red);flex:none}
+.tasks .done .what{text-decoration:line-through;color:var(--soft)}
+.late{color:var(--redink);font-weight:600}
+.msg{padding:10px 0;border-top:1px solid var(--line)}
+.msg .who{font-weight:600}
+a{color:var(--redink)}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.idea{background:var(--panel);border-radius:8px;padding:12px 14px;margin-bottom:8px}
+.fun{background:var(--panel);border-radius:10px;padding:clamp(18px,3vw,28px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:center}
+.fun h3{font:800 clamp(22px,3vw,30px)/1.1 Archivo,sans-serif;font-stretch:112%;margin:4px 0 8px}
+.fun .kind{font-weight:600;color:var(--redink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.primary{background:#111;color:#fff;border-color:#111}
+button.link{border:0;background:none;color:var(--soft);padding:0;min-height:0;font:500 14px Inter,sans-serif;text-decoration:underline}
+.note{color:var(--soft);font-size:14px;margin-top:8px}
+.empty{padding:48px max(4vw,16px);text-align:left;max-width:560px}
+.unlock{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.unlock input{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 240px}
+.err{color:var(--redink);font-weight:600}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:var(--soft);font-size:14px}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}.fun{grid-template-columns:minmax(0,1fr)}.line{height:130px}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div>
+    <p id="greet">Goedemorgen Thomas</p>
+    <h1 id="date">Dagplanner</h1>
+  </div>
+  <div class="xxx" aria-hidden="true" id="xxx"></div>
+  <div class="sig" id="sig"></div>
+</header>
+<div id="app">
+  <div class="empty" id="empty"><h2>Je overzicht wordt geladen</h2><p class="sub" id="emptyText">Even geduld.</p></div>
+</div>
+<footer class="band bar">
+  <span id="stamp"></span>
+  <span class="btns"><a href="https://claude.ai/artifact/Aze4tZhdfijM5c8DybrT5t">Takenlijst openen</a><button type="button" class="link" id="lock">Vergrendelen</button></span>
+</footer>
+<script>
+{
+const KEY_STORE = 'dagplanner-key', DATA_URL = 'data.enc.json';
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url = u => (typeof u === 'string' && u.startsWith('https://')) ? esc(u) : '';
+const link = (u, t) => url(u) ? `<a href="${url(u)}">${esc(t)}</a>` : esc(t);
+const cross = '<svg viewBox="0 0 20 20"><path d="M3 3 17 17M17 3 3 17" stroke="#fff" stroke-width="4.5" stroke-linecap="square"/></svg>';
+$('#xxx').innerHTML = cross + cross + cross;
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} }
+};
+
+let data = null, ticked = {}, reactions = {};
+const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+
+/* ---------- decryption (AES-GCM, key from PBKDF2-SHA256) ---------- */
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decrypt(env, pass) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(env.salt), iterations: env.iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+  const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(env.iv)}, key, b64(env.ct));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+function showUnlock(msg) {
+  $('#app').innerHTML = `<div class="empty"><h2>Dagplanner ontgrendelen</h2><p class="sub">Vul je wachtwoord in. Het blijft alleen op dit apparaat bewaard.</p>
+  <form class="unlock" id="uf"><input type="password" id="pw" autocomplete="current-password" aria-label="Wachtwoord" required><button class="primary" type="submit">Openen</button></form>
+  ${msg ? `<p class="err">${esc(msg)}</p>` : ''}</div>`;
+  $('#pw').focus();
+  $('#uf').onsubmit = e => { e.preventDefault(); load($('#pw').value, true); };
+}
+
+async function load(pass, remember) {
+  let env;
+  try {
+    const r = await fetch(DATA_URL + '?t=' + Date.now(), {cache: 'no-store'});
+    if (r.status === 404) { $('#app').innerHTML = '<div class="empty"><h2>Nog geen overzicht</h2><p class="sub">Het verschijnt op maandag, woensdag en donderdag rond 8:47.</p></div>'; return; }
+    if (!r.ok) throw new Error(r.status);
+    env = await r.json();
+  } catch (err) { console.error(err); $('#app').innerHTML = '<div class="empty"><h2>Het overzicht kon niet laden</h2><p class="sub">Probeer het zo nog eens.</p></div>'; return; }
+  if (!pass) return showUnlock();
+  try { data = await decrypt(env, pass); }
+  catch { store.del(KEY_STORE); return showUnlock('Dat wachtwoord klopt niet.'); }
+  if (remember) store.set(KEY_STORE, pass);
+  ticked = store.get('ticked-' + data.datum) || {};
+  reactions = store.get('reacties-' + data.datum) || {};
+  render();
+}
+
+function drawLine() {
+  const s = $('#tram'); if (!s || !data) return;
+  const W = s.clientWidth, H = s.clientHeight, L = 28, R = W - 28, y = H * 0.52;
+  const start = 8 * 60, end = 18 * 60, x = m => L + (Math.min(Math.max(m, start), end) - start) / (end - start) * (R - L);
+  const small = W < 520;
+  let out = `<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>`;
+  for (const f of data.focus || []) {
+    const [a, b] = String(f).split(/[–-]/);
+    out += `<line x1="${x(toMin(a))}" x2="${x(toMin(b))}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="10" stroke-linecap="round" opacity=".18"/>`;
+  }
+  for (let h = 8; h <= 18; h += small ? 2 : 1) {
+    out += `<text x="${x(h * 60)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--soft)">${h}:00</text>`;
+  }
+  (data.agenda || []).forEach((a, i) => {
+    const xs = x(toMin(a.tijd)), xe = x(toMin(a.eind || a.tijd));
+    const up = i % 2 === 0, ty = up ? y - 26 : y + 36;
+    out += `<line x1="${xs}" x2="${Math.max(xe, xs + 4)}" y1="${y}" y2="${y}" stroke="var(--red)" stroke-width="10" stroke-linecap="round"/>`;
+    out += `<circle cx="${xs}" cy="${y}" r="9" fill="var(--bg)" stroke="var(--red)" stroke-width="4"/>`;
+    const full = `${a.tijd} ${a.titel}`, max = W < 900 ? 26 : 44;
+    const label = small ? a.tijd : (full.length > max ? full.slice(0, max - 1).trimEnd() + '…' : full);
+    const anchor = xs > W * 0.72 ? 'end' : xs < W * 0.18 ? 'start' : 'middle';
+    out += `<text x="${xs}" y="${ty}" text-anchor="${anchor}" font-size="14" font-weight="600" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${esc(label)}</text>`;
+  });
+  const now = new Date(), nm = now.getHours() * 60 + now.getMinutes();
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  if (data.datum === today && nm >= start && nm <= end) {
+    out += `<g><rect x="${x(nm) - 14}" y="${y - 9}" width="28" height="18" rx="5" fill="var(--ink)"/><text x="${x(nm)}" y="${y + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--bg)">nu</text></g>`;
+  }
+  s.innerHTML = out;
+}
+
+function card(key, it, kind, q) {
+  if (!it) return '';
+  const r = reactions[key];
+  return `<div class="band" style="padding-top:0"><div class="fun">
+    <div><span class="kind">${esc(kind)}${it.bron ? ' · ' + esc(it.bron) : ''}</span><h3>${link(it.link, it.titel)}</h3><p style="margin:0">${esc(it.tekst)}</p>${it.waarom ? `<p style="margin:10px 0 0"><b>Voor VMN:</b> ${esc(it.waarom)}</p>` : ''}</div>
+    <div><p style="margin:0 0 8px;font-weight:600">${esc(q)}</p><div class="btns">${['Leuk', 'Neutraal', 'Niet leuk'].map(x => `<button type="button" data-k="${key}" data-r="${x}" aria-pressed="${r === x}">${x}</button>`).join('')}</div><p class="note">${r ? 'Genoteerd op dit apparaat. Laat het Claude weten als je wilt dat het meetelt.' : ''}</p></div>
+  </div></div>`;
+}
+function render() {
+  if (!data) return;
+  $('#date').textContent = data.datumLabel || data.datum || 'Dagplanner';
+  const sig = [];
+  const test = (data.signalen || []).find(s => s.soort === 'test');
+  const rel = (data.signalen || []).find(s => s.soort === 'release');
+  if (test) sig.push(`<div class="chip ${test.waarde > test.drempel ? '' : 'calm'}"><b>${esc(test.waarde)}</b><span>${test.waarde > test.drempel ? 'Tijd om te testen' : 'tickets in test'}</span></div>`);
+  if (rel) sig.push(`<div class="chip ${rel.waarde > rel.drempel ? '' : 'calm'}"><b>${esc(rel.waarde)}/${esc(rel.drempel)}</b><span>${rel.waarde > rel.drempel ? 'Tijd voor een release' : 'tot een release'}</span><span class="meter"><i style="width:${Math.min(100, (Number(rel.waarde) || 0) / (Number(rel.drempel) || 10) * 100)}%"></i></span></div>`);
+  $('#sig').innerHTML = sig.join('');
+
+  const agenda = [...(data.agenda || []).map(a => ({...a, k: 'm'})), ...(data.focus || []).map(f => { const [a, b] = String(f).split(/[–-]/); return {tijd: a.trim(), eind: b && b.trim(), titel: 'Focustijd', k: 'f'}; })].sort((p, q) => toMin(p.tijd) - toMin(q.tijd));
+  const taken = data.taken || [];
+  $('#app').innerHTML = `
+  <div class="line band" style="padding-block:0"><svg id="tram" role="img" aria-label="Je dag als tramlijn van 8 tot 18 uur"></svg></div>
+  <div class="band grid">
+    <div>
+      ${(data.voorstel || []).length ? `<section><h2>Plan voor vandaag</h2><ol class="plan">${data.voorstel.map(v => `<li>${esc(v)}</li>`).join('')}</ol></section>` : ''}
+      <section><h2>Agenda</h2>${agenda.length ? `<ul class="sched">${agenda.map(a => `<li class="${a.k === 'f' ? 'focus' : ''}"><span class="t">${esc(a.tijd)}<small>${a.eind ? 'tot ' + esc(a.eind) : ''}</small></span><span><span class="what">${link(a.link, a.titel)}</span>${a.plek ? `<div class="sub">${esc(a.plek)}</div>` : ''}${a.voorbereiding ? `<span class="prep">Voorbereiden: ${esc(a.voorbereiding)}</span>` : ''}</span></li>`).join('')}</ul>` : '<p class="sub">Geen afspraken. Een hele dag focustijd.</p>'}</section>
+      ${(data.ideeen || []).length ? `<section><h2>Ideeën</h2>${data.ideeen.map(i => `<div class="idea">${esc(i)}</div>`).join('')}<p class="note">Zeg in Claude "ja, doe maar" bij een idee. Ik doe niets zonder jouw akkoord.</p></section>` : ''}
+    </div>
+    <div>
+      <section><h2>Mijn taken</h2>${taken.length ? `<ul class="tasks">${taken.map(t => { const d = !!ticked[t.rij]; return `<li class="${d ? 'done' : ''}"><input type="checkbox" id="taak-${esc(t.rij)}" data-rij="${esc(t.rij)}" ${d ? 'checked' : ''}><label for="taak-${esc(t.rij)}"><span class="what">${esc(t.taak)}</span><div class="sub">${t.achterstallig ? '<span class="late">Achterstallig</span> · ' : ''}${esc(t.datumLabel || '')}${t.notitie ? ' · ' + esc(t.notitie) : ''}</div></label></li>`; }).join('')}</ul><p class="note">Afvinken hier bewaart het alleen op dit apparaat. Zet een taak op Gedaan in je <a href="https://claude.ai/artifact/Aze4tZhdfijM5c8DybrT5t">takenlijst</a> om hem echt af te ronden.</p>` : '<p class="sub">Niets op je lijst voor vandaag.</p>'}</section>
+      ${(data.slack || []).length ? `<section><h2>Openstaand in Slack</h2>${data.slack.map(m => `<div class="msg"><span class="who">${esc(m.van)}</span> <span class="sub">in ${esc(m.kanaal)}</span><div>${esc(m.tekst)}</div>${url(m.link) ? `<a href="${url(m.link)}">Openen</a>` : ''}</div>`).join('')}</section>` : ''}
+      ${(data.jira?.test || []).length ? `<section><h2>Klaar om te testen</h2>${data.jira.test.map(j => `<div class="msg">${link(j.link, j.key)} <span class="sub">${esc(j.status)}</span><div>${esc(j.titel)}</div></div>`).join('')}</section>` : ''}
+    </div>
+  </div>
+  ${card('inzicht', data.inzicht, 'Productinzicht', 'Was dit nuttig?')}
+  ${card('leuks', data.leuks, (data.leuks?.soort || 'Iets leuks') + ' van de dag', 'Vond je dit leuk?')}`;
+  $('#stamp').textContent = data.bijgewerkt ? 'Bijgewerkt ' + data.bijgewerkt : '';
+  const s = $('#tram'); if (s) { if (window._ro) window._ro.disconnect(); window._ro = new ResizeObserver(drawLine); window._ro.observe(s); }
+}
+
+$('#app').addEventListener('change', e => {
+  const rij = e.target?.dataset?.rij; if (!rij || !data) return;
+  ticked[rij] = e.target.checked; store.set('ticked-' + data.datum, ticked); render();
+});
+$('#app').addEventListener('click', e => {
+  const r = e.target?.dataset?.r, k = e.target?.dataset?.k; if (!r || !k || !data) return;
+  reactions[k] = r; store.set('reacties-' + data.datum, reactions); render();
+});
+$('#lock').onclick = () => { store.del(KEY_STORE); data = null; $('#sig').innerHTML = ''; $('#date').textContent = 'Dagplanner'; $('#stamp').textContent = ''; showUnlock(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && data) load(store.get(KEY_STORE)); });
+
+load(store.get(KEY_STORE));
+}
+</script>
+</body>
+</html>
