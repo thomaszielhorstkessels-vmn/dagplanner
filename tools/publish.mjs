@@ -38,6 +38,7 @@ if (flag !== '--no-push') {
   const git = (...a) => execFileSync('git', ['-C', repo, ...a], { stdio: 'inherit' });
   git('add', 'data.enc.json');
   git('commit', '-m', `Dagoverzicht ${data.datum}`);
+  git('pull', '--rebase', '-X', 'theirs', '--quiet');
   git('push');
   console.log('Pushed. GitHub Pages updates in about a minute.');
 }
