@@ -93,7 +93,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch {} }
 };
 
-let data = null, ticked = {}, reactions = {};
+let data = null, ticked = {}, reactions = {}, lastCt = null;
 const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
 
 /* ---------- decryption (AES-GCM, key from PBKDF2-SHA256) ---------- */
@@ -122,7 +122,8 @@ async function load(pass, remember) {
     env = await r.json();
   } catch (err) { console.error(err); $('#app').innerHTML = '<div class="empty"><h2>Het overzicht kon niet laden</h2><p class="sub">Probeer het zo nog eens.</p></div>'; return; }
   if (!pass) return showUnlock();
-  try { data = await decrypt(env, pass); }
+  if (data && env.ct === lastCt) return;
+  try { data = await decrypt(env, pass); lastCt = env.ct; }
   catch { store.del(KEY_STORE); return showUnlock('Dat wachtwoord klopt niet.'); }
   if (remember) store.set(KEY_STORE, pass);
   ticked = store.get('ticked-' + data.datum) || {};
@@ -209,8 +210,11 @@ $('#app').addEventListener('click', e => {
   const r = e.target?.dataset?.r, k = e.target?.dataset?.k; if (!r || !k || !data) return;
   reactions[k] = r; store.set('reacties-' + data.datum, reactions); render();
 });
-$('#lock').onclick = () => { store.del(KEY_STORE); data = null; $('#sig').innerHTML = ''; $('#date').textContent = 'Dagplanner'; $('#stamp').textContent = ''; showUnlock(); };
+$('#lock').onclick = () => { store.del(KEY_STORE); data = null; lastCt = null; $('#sig').innerHTML = ''; $('#date').textContent = 'Dagplanner'; $('#stamp').textContent = ''; showUnlock(); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && data) load(store.get(KEY_STORE)); });
+// Check for a new overview every 5 minutes while the page is open, and move the "nu" marker every minute.
+setInterval(() => { if (!document.hidden && data) load(store.get(KEY_STORE)); }, 5 * 60 * 1000);
+setInterval(drawLine, 60 * 1000);
 
 load(store.get(KEY_STORE));
 }
