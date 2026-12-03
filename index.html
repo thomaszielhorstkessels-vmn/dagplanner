@@ -48,6 +48,8 @@ a{color:var(--redink)}a:focus-visible,button:focus-visible,input:focus-visible{o
 .fun{background:var(--panel);border-radius:10px;padding:clamp(18px,3vw,28px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:center}
 .fun h3{font:800 clamp(22px,3vw,30px)/1.1 Archivo,sans-serif;font-stretch:112%;margin:4px 0 8px}
 .fun .kind{font-weight:600;color:var(--redink)}
+.feat dl{margin:8px 0 0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 14px}.feat dt{font-weight:600}.feat dd{margin:0}
+@media(max-width:600px){.feat dl{grid-template-columns:minmax(0,1fr)}.feat dd{margin-bottom:6px}}
 .btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--ink)}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -170,6 +172,16 @@ function card(key, it, kind, q) {
     <div><p style="margin:0 0 8px;font-weight:600">${esc(q)}</p><div class="btns">${['Leuk', 'Neutraal', 'Niet leuk'].map(x => `<button type="button" data-k="${key}" data-r="${x}" aria-pressed="${r === x}">${x}</button>`).join('')}</div><p class="note">${r ? 'Genoteerd op dit apparaat. Laat het Claude weten als je wilt dat het meetelt.' : ''}</p></div>
   </div></div>`;
 }
+function featureCard(f) {
+  if (!f) return '';
+  const r = reactions.feature, vb = (f.voorbeelden || []).map(v => link(v.link, v.naam)).join(', ');
+  return `<div class="band" style="padding-top:0"><div class="fun feat">
+    <div><span class="kind">Feature voor onze sites${f.site ? ' · ' + esc(f.site) : ''}</span><h3>${esc(f.titel)}</h3>
+    <dl>${f.nu ? `<dt>Nu</dt><dd>${esc(f.nu)}</dd>` : ''}${vb ? `<dt>Doet het beter</dt><dd>${vb}</dd>` : ''}${f.voorstel ? `<dt>Voorstel</dt><dd>${esc(f.voorstel)}</dd>` : ''}${f.waarom ? `<dt>Waarom</dt><dd>${esc(f.waarom)}</dd>` : ''}${f.grootte ? `<dt>Grootte</dt><dd>${esc(f.grootte)}${f.toelichting ? ' · ' + esc(f.toelichting) : ''}</dd>` : ''}</dl>
+    <p class="note">Zeg in Claude "maak hier een story van" als je dit wilt oppakken.</p></div>
+    <div><p style="margin:0 0 8px;font-weight:600">Nuttig idee?</p><div class="btns">${['Leuk', 'Neutraal', 'Niet leuk'].map(x => `<button type="button" data-k="feature" data-r="${x}" aria-pressed="${r === x}">${x}</button>`).join('')}</div><p class="note">${r ? 'Genoteerd op dit apparaat. Laat het Claude weten als je wilt dat het meetelt.' : ''}</p></div>
+  </div></div>`;
+}
 function render() {
   if (!data) return;
   $('#date').textContent = data.datumLabel || data.datum || 'Dagplanner';
@@ -197,6 +209,7 @@ function render() {
     </div>
   </div>
   ${card('inzicht', data.inzicht, 'Productinzicht', 'Was dit nuttig?')}
+  ${featureCard(data.feature)}
   ${card('leuks', data.leuks, (data.leuks?.soort || 'Iets leuks') + ' van de dag', 'Vond je dit leuk?')}`;
   $('#stamp').textContent = data.bijgewerkt ? 'Bijgewerkt ' + data.bijgewerkt : '';
   const s = $('#tram'); if (s) { if (window._ro) window._ro.disconnect(); window._ro = new ResizeObserver(drawLine); window._ro.observe(s); }
