@@ -179,7 +179,7 @@ function featureCard(f) {
     <div><span class="kind">Feature voor onze sites${f.site ? ' · ' + esc(f.site) : ''}</span><h3>${esc(f.titel)}</h3>
     <dl>${f.nu ? `<dt>Nu</dt><dd>${esc(f.nu)}</dd>` : ''}${vb ? `<dt>Doet het beter</dt><dd>${vb}</dd>` : ''}${f.voorstel ? `<dt>Voorstel</dt><dd>${esc(f.voorstel)}</dd>` : ''}${f.waarom ? `<dt>Waarom</dt><dd>${esc(f.waarom)}</dd>` : ''}${f.grootte ? `<dt>Grootte</dt><dd>${esc(f.grootte)}${f.toelichting ? ' · ' + esc(f.toelichting) : ''}</dd>` : ''}</dl>
     <p class="note">Zeg in Claude "maak hier een story van" als je dit wilt oppakken.</p></div>
-    <div><p style="margin:0 0 8px;font-weight:600">Nuttig idee?</p><div class="btns">${['Leuk', 'Neutraal', 'Niet leuk'].map(x => `<button type="button" data-k="feature" data-r="${x}" aria-pressed="${r === x}">${x}</button>`).join('')}</div><p class="note">${r ? 'Genoteerd op dit apparaat. Laat het Claude weten als je wilt dat het meetelt.' : ''}</p></div>
+    <div><p style="margin:0 0 8px;font-weight:600">Bestaat dit al? Is het een goed idee?</p><p class="note">Beantwoord dit in de Dagplanner in Claude of in de chat, dan onthoud ik het voor de volgende keer.</p></div>
   </div></div>`;
 }
 function render() {
